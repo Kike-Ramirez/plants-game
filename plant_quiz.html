@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Plant Quiz 🌿 — ¿Reconoces la planta?</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pk:#ff6eb4;--pkl:#ffd6ee;--pkd:#c43080;
+  --pu:#9b59b6;--pul:#e8d5f5;--pud:#6c3483;
+  --gr:#27ae60;--grl:#d4f5d4;--grd:#1a7a40;
+  --ye:#f9ca24;--or:#ff9f43;--re:#e74c3c;
+  --bg:#fff0f7;--card:#fff;--tx:#3d2b4a;--mu:#9b7ab0;
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+.fx{position:fixed;pointer-events:none;font-size:1.8rem;opacity:.13;animation:fx 7s ease-in-out infinite}
+@keyframes fx{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.wrap{max-width:660px;margin:0 auto;padding:16px;position:relative;z-index:1}
+.scr{display:none;animation:fi .3s ease}
+.scr.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.logo{text-align:center;padding:16px 0 6px}
+.logo-e{font-size:3.2rem;display:block;animation:bc 2.2s ease-in-out infinite}
+@keyframes bc{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.logo h1{font-size:2.4rem;font-weight:900;background:linear-gradient(135deg,var(--pk),var(--pu),var(--gr));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.2}
+.logo p{color:var(--mu);font-size:.9rem;margin-top:4px}
+.lrow{display:flex;gap:10px;justify-content:center;margin:16px 0 8px}
+.lb{padding:11px 24px;border:3px solid;border-radius:50px;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:800;cursor:pointer;transition:.16s}
+.lb.es{background:var(--pkl);border-color:var(--pk);color:var(--pkd)}
+.lb.es:hover,.lb.es.on{background:var(--pk);color:#fff}
+.lb.en{background:var(--pul);border-color:var(--pu);color:var(--pud)}
+.lb.en:hover,.lb.en.on{background:var(--pu);color:#fff}
+.bb{display:block;width:100%;max-width:280px;margin:8px auto;padding:14px;background:linear-gradient(135deg,var(--pk),var(--pu));color:#fff;border:none;border-radius:50px;font-family:'Nunito',sans-serif;font-size:1.1rem;font-weight:900;cursor:pointer;transition:.18s;box-shadow:0 4px 14px rgba(155,89,182,.3)}
+.bb:hover{transform:scale(1.05)}
+.bb:active{transform:scale(.97)}
+.sbox{background:var(--card);border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 3px 14px rgba(180,80,180,.1)}
+.sbox h3{font-size:.95rem;font-weight:800;color:var(--pu);margin-bottom:8px;text-align:center}
+.sr{display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:10px;margin-bottom:4px;font-size:.85rem}
+.sr:nth-child(odd){background:var(--pul)}
+.sr:nth-child(even){background:var(--pkl)}
+.sr .sn{flex:1;font-weight:700}
+.sr .sp{font-weight:800;color:var(--pud)}
+.nos{text-align:center;color:var(--mu);font-size:.85rem;padding:6px}
+
+.hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.hp{background:var(--card);border-radius:13px;padding:6px 12px;font-weight:800;font-size:.85rem;box-shadow:0 2px 7px rgba(0,0,0,.07)}
+.hs{color:var(--pu)}.hl{color:var(--pk)}
+.pb{height:8px;background:var(--pkl);border-radius:8px;overflow:hidden;margin-bottom:8px}
+.pf{height:100%;background:linear-gradient(90deg,var(--pk),var(--pu));transition:width .5s}
+.tb{height:12px;background:#f0e0ff;border-radius:8px;overflow:hidden;margin-bottom:10px}
+.tf{height:100%;background:linear-gradient(90deg,var(--gr),var(--ye));border-radius:8px;transition:width .1s linear}
+.tf.hot{background:linear-gradient(90deg,var(--or),var(--re))}
+
+.qc{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 4px 22px rgba(180,80,180,.12);margin-bottom:10px}
+.ib{border-radius:14px;overflow:hidden;height:220px;background:linear-gradient(135deg,#f0e8ff,#ffe8f4);display:flex;align-items:center;justify-content:center;margin-bottom:11px;position:relative}
+.ib img{width:100%;height:100%;object-fit:cover;border-radius:14px;position:absolute;top:0;left:0;opacity:0;transition:opacity .4s}
+.ib img.vis{opacity:1}
+.ib .ld{font-size:2.5rem;animation:sp 1.6s linear infinite;z-index:1}
+@keyframes sp{to{transform:rotate(360deg)}}
+.qn{font-size:.78rem;color:var(--mu);font-weight:700;margin-bottom:3px;text-align:center}
+.qt{font-size:1rem;font-weight:800;text-align:center}
+
+.opts{display:grid;gap:8px}
+.op{width:100%;padding:12px 14px;background:var(--card);border:3px solid var(--pkl);border-radius:14px;font-family:'Nunito',sans-serif;font-size:.92rem;font-weight:700;cursor:pointer;transition:.16s;text-align:left;display:flex;align-items:center;gap:9px}
+.op:hover:not(:disabled){border-color:var(--pk);background:var(--pkl);transform:scale(1.012)}
+.op .lt{width:28px;height:28px;border-radius:50%;background:var(--pkl);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.82rem;flex-shrink:0;transition:.14s}
+.op:hover:not(:disabled) .lt{background:var(--pk);color:#fff}
+.op.ok{background:var(--grl);border-color:var(--gr);animation:cp .32s ease}
+.op.ok .lt{background:var(--gr);color:#fff}
+.op.ng{background:#ffe0e0;border-color:var(--re)}
+.op.ng .lt{background:var(--re);color:#fff}
+.op.rv{background:var(--ye);border-color:#c4a000}
+.op.rv .lt{background:#c4a000;color:#fff}
+@keyframes cp{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+
+.fbo{position:fixed;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;z-index:100;pointer-events:none;opacity:0;transition:opacity .22s}
+.fbo.on{opacity:1}
+.fbb{background:var(--card);border-radius:20px;padding:16px 24px;box-shadow:0 8px 28px rgba(0,0,0,.17);text-align:center;pointer-events:auto;transform:scale(.8);transition:transform .26s;max-width:290px}
+.fbo.on .fbb{transform:scale(1)}
+.fe{font-size:2.6rem;display:block;margin-bottom:5px}
+.fm{font-size:.97rem;font-weight:800;color:var(--tx)}
+.fp{font-size:.82rem;color:var(--pu);font-weight:700;margin-top:4px}
+
+.ec{background:var(--card);border-radius:20px;padding:20px;text-align:center;box-shadow:0 4px 22px rgba(180,80,180,.12);margin:6px 0}
+.ee{font-size:3.4rem;display:block;margin-bottom:7px;animation:bc 2s infinite}
+.es2{font-size:2.6rem;font-weight:900;color:var(--pu);margin:7px 0}
+.ep{font-size:.93rem;font-style:italic;margin:10px 0;padding:11px;background:var(--pkl);border-radius:13px;font-weight:700;color:var(--pkd)}
+.estats{display:flex;justify-content:center;gap:10px;margin:10px 0;flex-wrap:wrap}
+.est{background:var(--pul);border-radius:13px;padding:8px 14px;font-weight:800}
+.est span{display:block;font-size:.7rem;color:var(--mu);font-weight:600}
+.est strong{font-size:1.2rem;color:var(--pud)}
+.nr{margin:10px 0}
+.nr label{font-weight:700;font-size:.82rem;color:var(--mu);display:block;margin-bottom:4px}
+.ni{width:100%;max-width:220px;padding:10px 14px;border:3px solid var(--pkl);border-radius:50px;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:700;text-align:center;outline:none;color:var(--tx);background:var(--bg)}
+.ni:focus{border-color:var(--pk)}
+.svb{padding:10px 20px;background:linear-gradient(135deg,var(--pk),var(--pu));color:#fff;border:none;border-radius:50px;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:800;cursor:pointer;margin:4px;transition:.17s}
+.svb:hover{transform:scale(1.04)}
+.hb{padding:10px 20px;background:var(--grl);color:var(--grd);border:2px solid var(--gr);border-radius:50px;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:800;cursor:pointer;margin:4px;transition:.17s}
+.hb:hover{background:var(--gr);color:#fff}
+.cff{position:fixed;pointer-events:none;z-index:200;border-radius:2px;animation:cf linear forwards}
+@keyframes cf{0%{transform:translateY(-10px) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="fx" style="top:4%;left:1%">🌻</div>
+<div class="fx" style="top:11%;right:2%;animation-delay:1.3s">🌿</div>
+<div class="fx" style="bottom:20%;left:0%;animation-delay:2.6s">🌸</div>
+<div class="fx" style="bottom:7%;right:1%;animation-delay:3.8s">🍃</div>
+<div class="fx" style="top:47%;left:0%;animation-delay:1.9s">🌺</div>
+<div class="fx" style="top:68%;right:1%;animation-delay:.7s">🌼</div>
+
+<div class="fbo" id="fbo">
+  <div class="fbb" id="fbb">
+    <span class="fe" id="fe"></span>
+    <div class="fm" id="fm"></div>
+    <div class="fp" id="fp"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- HOME -->
+  <div class="scr on" id="sHome">
+    <div class="logo">
+      <span class="logo-e">🌸</span>
+      <h1>Plant Quiz!</h1>
+      <p id="hSub">¿Sabes reconocer las plantas?</p>
+    </div>
+    <div class="lrow">
+      <button class="lb es on" onclick="setLang('es')">🇪🇸 Español</button>
+      <button class="lb en" onclick="setLang('en')">🇬🇧 English</button>
+    </div>
+    <button class="bb" id="startBtn" onclick="startGame()">✨ ¡Empezar!</button>
+    <div class="sbox">
+      <h3>🏆 <span id="scTit">Mejores puntuaciones</span></h3>
+      <div id="scList"></div>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div class="scr" id="sGame">
+    <div class="hud">
+      <div class="hp hs">⭐ <span id="sc">0</span></div>
+      <div class="hp" id="qct">1/15</div>
+      <div class="hp hl" id="lv">❤️❤️❤️</div>
+    </div>
+    <div class="pb"><div class="pf" id="pf" style="width:0%"></div></div>
+    <div class="tb"><div class="tf" id="tf" style="width:100%"></div></div>
+    <div class="qc">
+      <div class="ib" id="ib">
+        <span class="ld" id="ld">🌱</span>
+        <img id="pi" alt="planta" onload="imgOk()" onerror="imgFail()">
+      </div>
+      <p class="qn" id="qn">Pregunta 1 de 15</p>
+      <p class="qt" id="qt">¿Cómo se llama esta planta?</p>
+    </div>
+    <div class="opts" id="opts"></div>
+  </div>
+
+  <!-- END -->
+  <div class="scr" id="sEnd">
+    <div class="ec">
+      <span class="ee" id="ee">🌸</span>
+      <div class="es2">⭐ <span id="fs">0</span></div>
+      <div class="ep" id="eph"></div>
+      <div class="estats">
+        <div class="est"><span id="el_c">Correctas</span><strong id="stC">0</strong></div>
+        <div class="est"><span id="el_w">Falladas</span><strong id="stW">0</strong></div>
+        <div class="est"><span id="el_s">Mejor racha</span><strong id="stS">0</strong></div>
+      </div>
+      <div class="nr">
+        <label id="nl">Escribe tu nombre para guardar:</label>
+        <input class="ni" id="ni" type="text" placeholder="Tu nombre..." maxlength="15">
+      </div>
+      <div>
+        <button class="svb" onclick="saveScore()" id="svb">💾 Guardar</button>
+        <button class="hb" onclick="goHome()">🏠 Inicio</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ─── PLANT DATABASE ───────────────────────────────────────────
+   Each plant has multiple Unsplash photo IDs (permanent CDN URLs).
+   Format: https://images.unsplash.com/photo-{ID}?w=500&q=80
+─────────────────────────────────────────────────────────────── */
+const DB = [
+  {es:"Rosa",         en:"Rose",           ids:["1487530811374-2787452bba0f","1490750967868-88df5691b2ba","1548460573-19c10bfdb98a"]},
+  {es:"Girasol",      en:"Sunflower",      ids:["1508193638397-1c4234db14d8","1597848212624-a19eb35e2651","1490750967868-88df5691b2ba"]},
+  {es:"Lavanda",      en:"Lavender",       ids:["1499002238440-d264edd596ec","1470058869958-2a77ade41c02","1561046625-b7ae40a6a2cd"]},
+  {es:"Tulipán",      en:"Tulip",          ids:["1490750967868-88df5691b2ba","1481349518771-20055b2a7b24","1520342868574-9c5f2e3e1fb2"]},
+  {es:"Margarita",    en:"Daisy",          ids:["1455261883078-dbfca0cef428","1506619892966-a8ac3f467e1e","1490750967868-88df5691b2ba"]},
+  {es:"Orquídea",     en:"Orchid",         ids:["1508739773434-c26b3d09e071","1526047932273-341f2a7631f9","1560717789-8b5ee00dea13"]},
+  {es:"Cactus",       en:"Cactus",         ids:["1485955900006-10f4d324d411","1459411621453-7b03977f4bfc","1541845145-b2ee0e5a8d4a"]},
+  {es:"Aloe Vera",    en:"Aloe Vera",       ids:["1596547960723-b4e053f0fa4f","1509587584298-0f3620e3c776","1542835435-f9521bb98ba5"]},
+  {es:"Bambú",        en:"Bamboo",         ids:["1540880936183-ba7a93d01aea","1573435567032-ff5e3b751d5e","1509736755628-0d41ee4e7c7e"]},
+  {es:"Cerezo",       en:"Cherry Blossom", ids:["1522383225642-1d7ef800ce41","1493514789931-586cb221d7a7","1530092376999-2431865aa8df"]},
+  {es:"Palma",        en:"Palm Tree",      ids:["1505118380757-91f5f5632de0","1502909773323-c74c3c424bb0","1544551763-46a013bb70d5"]},
+  {es:"Tomate",       en:"Tomato plant",   ids:["1558818374-0bfca50c2e56","1471194402547-8ffaae4dd3e7","1502741338009-cac2772e18bc"]},
+  {es:"Fresa",        en:"Strawberry",     ids:["1464965911861-746a04b4bca6","1543944021-b82ec30a2da0","1501746877-14782df58970"]},
+  {es:"Hiedra",       en:"Ivy",            ids:["1550159017-74bff85fc9ab","1477420329409-bfc0fd986d41","1441974231531-c6227db76b6e"]},
+  {es:"Helecho",      en:"Fern",           ids:["1536882240358-2ee7f6a24a73","1506368183338-8bba3f01dd6f","1441974231531-c6227db76b6e"]},
+  {es:"Lirio",        en:"Lily",           ids:["1526047932273-341f2a7631f9","1471194402547-8ffaae4dd3e7","1490750967868-88df5691b2ba"]},
+  {es:"Geranio",      en:"Geranium",       ids:["1510423016866-d31a2d0ed6ca","1525893298901-a0b98b9f0e28","1490750967868-88df5691b2ba"]},
+  {es:"Lechuga",      en:"Lettuce",        ids:["1518977676908-fc4da3e90ac9","1540420773420-3a05bb6166b9","1556909172-54557c7e4fb7"]},
+  {es:"Pino",         en:"Pine Tree",      ids:["1501854140801-50d01698950b","1448375240587-06bab244ae12","1455218873509-8097305ee378"]},
+  {es:"Manzano",      en:"Apple Tree",     ids:["1560806175-020b8f309d55","1471194402547-8ffaae4dd3e7","1497534537430-25aace5b5cda"]},
+  {es:"Peonía",       en:"Peony",          ids:["1532694919-e2f2a07f39e3","1520742122823-386d1ff93397","1490750967868-88df5691b2ba"]},
+  {es:"Sauce llorón", en:"Weeping Willow", ids:["1504276048855-f3d60e69632f","1501854140801-50d01698950b","1441974231531-c6227db76b6e"]},
+  {es:"Hibisco",      en:"Hibiscus",       ids:["1565329921943-79e65ab21c42","1597940429597-e591ba4a1d22","1490750967868-88df5691b2ba"]},
+  {es:"Roble",        en:"Oak Tree",       ids:["1448375240587-06bab244ae12","1501854140801-50d01698950b","1441974231531-c6227db76b6e"]},
+  {es:"Amapola",      en:"Poppy",          ids:["1520342868574-9c5f2e3e1fb2","1490750967868-88df5691b2ba","1506619892966-a8ac3f467e1e"]},
+  {es:"Jazmín",       en:"Jasmine",        ids:["1525893298901-a0b98b9f0e28","1558818374-0bfca50c2e56","1490750967868-88df5691b2ba"]},
+  {es:"Magnolia",     en:"Magnolia",       ids:["1522383225642-1d7ef800ce41","1481349518771-20055b2a7b24","1493514789931-586cb221d7a7"]},
+  {es:"Begonia",      en:"Begonia",        ids:["1510423016866-d31a2d0ed6ca","1525893298901-a0b98b9f0e28","1548460573-19c10bfdb98a"]},
+  {es:"Violeta",      en:"Violet",         ids:["1481349518771-20055b2a7b24","1506619892966-a8ac3f467e1e","1490750967868-88df5691b2ba"]},
+  {es:"Crisantemo",   en:"Chrysanthemum",  ids:["1548460573-19c10bfdb98a","1455261883078-dbfca0cef428","1490750967868-88df5691b2ba"]},
+  {es:"Dalía",        en:"Dahlia",         ids:["1532694919-e2f2a07f39e3","1520742122823-386d1ff93397","1548460573-19c10bfdb98a"]},
+  {es:"Azalea",       en:"Azalea",         ids:["1522383225642-1d7ef800ce41","1561046625-b7ae40a6a2cd","1490750967868-88df5691b2ba"]},
+  {es:"Pensamiento",  en:"Pansy",          ids:["1506619892966-a8ac3f467e1e","1481349518771-20055b2a7b24","1455261883078-dbfca0cef428"]},
+  {es:"Narciso",      en:"Daffodil",       ids:["1481349518771-20055b2a7b24","1506619892966-a8ac3f467e1e","1520342868574-9c5f2e3e1fb2"]},
+  {es:"Pimiento",     en:"Pepper plant",   ids:["1560806175-020b8f309d55","1497534537430-25aace5b5cda","1502741338009-cac2772e18bc"]},
+  {es:"Pepino",       en:"Cucumber plant", ids:["1518977676908-fc4da3e90ac9","1540420773420-3a05bb6166b9","1497534537430-25aace5b5cda"]},
+  {es:"Zanahoria",    en:"Carrot plant",   ids:["1546961341-ea5df3294a87","1497534537430-25aace5b5cda","1476921052249-5e21e5e44e01"]},
+  {es:"Albahaca",     en:"Basil",          ids:["1556909172-54557c7e4fb7","1518977676908-fc4da3e90ac9","1476921052249-5e21e5e44e01"]},
+  {es:"Menta",        en:"Mint",           ids:["1476921052249-5e21e5e44e01","1556909172-54557c7e4fb7","1540420773420-3a05bb6166b9"]},
+  {es:"Romero",       en:"Rosemary",       ids:["1477420329409-bfc0fd986d41","1476921052249-5e21e5e44e01","1556909172-54557c7e4fb7"]},
+  {es:"Eucalipto",    en:"Eucalyptus",     ids:["1541845145-b2ee0e5a8d4a","1536882240358-2ee7f6a24a73","1550159017-74bff85fc9ab"]},
+  {es:"Arce",         en:"Maple Tree",     ids:["1507003211169-0a1dd7228f2d","1501854140801-50d01698950b","1448375240587-06bab244ae12"]},
+  {es:"Secuoya",      en:"Sequoia",        ids:["1448375240587-06bab244ae12","1501854140801-50d01698950b","1455218873509-8097305ee378"]},
+  {es:"Loto",         en:"Lotus flower",   ids:["1559827291-72ebf99f2fa5","1533038361-f905ee4a60c2","1508739773434-c26b3d09e071"]},
+  {es:"Nenúfar",      en:"Water lily",     ids:["1533038361-f905ee4a60c2","1559827291-72ebf99f2fa5","1508739773434-c26b3d09e071"]},
+  {es:"Cala",         en:"Calla Lily",     ids:["1526047932273-341f2a7631f9","1508739773434-c26b3d09e071","1560717789-8b5ee00dea13"]},
+  {es:"Iris",         en:"Iris flower",    ids:["1481349518771-20055b2a7b24","1520342868574-9c5f2e3e1fb2","1490750967868-88df5691b2ba"]},
+  {es:"Agapanto",     en:"Agapanthus",     ids:["1561046625-b7ae40a6a2cd","1470058869958-2a77ade41c02","1499002238440-d264edd596ec"]},
+  {es:"Hortensia",    en:"Hydrangea",      ids:["1444418776423-467df79a43a4","1565196926043-0082f58e72e6","1598511726843-a4c6b3ff81a1"]},
+  {es:"Nochebuena",   en:"Poinsettia",     ids:["1548460573-19c10bfdb98a","1455261883078-dbfca0cef428","1506619892966-a8ac3f467e1e"]},
+  {es:"Gardenia",     en:"Gardenia",       ids:["1525893298901-a0b98b9f0e28","1558818374-0bfca50c2e56","1490750967868-88df5691b2ba"]},
+  {es:"Fresia",       en:"Freesia",        ids:["1490750967868-88df5691b2ba","1520342868574-9c5f2e3e1fb2","1548460573-19c10bfdb98a"]},
+  {es:"Anemona",      en:"Anemone",        ids:["1532694919-e2f2a07f39e3","1520742122823-386d1ff93397","1490750967868-88df5691b2ba"]},
+  {es:"Diente de León",en:"Dandelion",     ids:["1501854140801-50d01698950b","1504276048855-f3d60e69632f","1441974231531-c6227db76b6e"]},
+  {es:"Espárrago",    en:"Asparagus",      ids:["1476921052249-5e21e5e44e01","1556909172-54557c7e4fb7","1518977676908-fc4da3e90ac9"]},
+  {es:"Lavanda blanca",en:"White Heather", ids:["1470058869958-2a77ade41c02","1499002238440-d264edd596ec","1561046625-b7ae40a6a2cd"]},
+  {es:"Enredadera",   en:"Wisteria",       ids:["1493514789931-586cb221d7a7","1522383225642-1d7ef800ce41","1530092376999-2431865aa8df"]},
+];
+
+function imgUrl(id){
+  return `https://images.unsplash.com/photo-${id}?w=500&q=80&fit=crop`;
+}
+
+/* ─── TRANSLATIONS ─────────────────────────────────────────── */
+const T={
+  es:{sub:"¿Sabes reconocer las plantas?",start:"✨ ¡Empezar!",scTit:"Mejores puntuaciones",noSc:"¡Sé el primero en jugar!",
+    qt:"¿Cómo se llama esta planta?",qOf:"Pregunta",of:"de",
+    ok:["¡INCREÍBLE! 🌟","¡Eres una crack! 🌸","¡Sabías que lo sabías! 🌻","¡Fantástico! ✨","¡Correcto! 🌿","¡Wow, qué lista! 🌺","¡Brillante! 💐","¡Experta botánica! 🌼","¡A la primera! 🎯","¡Sin dudar! ⚡","¡Perfecto! 🌷","¡Eso es! 🍀"],
+    fail:["¡Uy, era otra! 🍂","¡Oh no! Casi... 🥀","¡Sigue intentando! 🌱","¡La próxima aciertas! 🌷","¡Las plantas son traviesas! 🍃","¡Casi casi! 🌾","¡El jardín te engañó! 🌵","¡No pasa nada, botanista! 🌻","¡Toma nota! 📖","¡Eso ya lo sabrás! 🌿"],
+    timeout:"¡Se acabó el tiempo! ⏰",pts:"+{n} pts",
+    el_c:"Correctas",el_w:"Falladas",el_s:"Racha",
+    nl:"Tu nombre para el ranking:",svTx:"💾 Guardar",saved:"¡Guardado! 🌸",
+    phrases:[
+      {min:0, max:39, txt:"Eres una semillita que acaba de brotar 🌱 ¡Con práctica florecerás!"},
+      {min:40,max:59, txt:"Como un brote joven 🌿 ¡Ya creces hacia la luz!"},
+      {min:60,max:74, txt:"¡Eres un jardín en flor! 🌷 Tienes talento para la botánica."},
+      {min:75,max:89, txt:"¡Como un árbol fuerte y sabio! 🌳 ¡Enhorabuena!"},
+      {min:90,max:100,txt:"¡Eres la reina del jardín! 🌸👑 ¡Dominas todas las plantas!"}
+    ]
+  },
+  en:{sub:"Can you recognize plants?",start:"✨ Start!",scTit:"Best Scores",noSc:"Be the first to play!",
+    qt:"What plant is this?",qOf:"Question",of:"of",
+    ok:["AMAZING! 🌟","You're a star! 🌸","Knew it! 🌻","Fantastic! ✨","Correct! 🌿","So clever! 🌺","Brilliant! 💐","True botanist! 🌼","First try! 🎯","Lightning fast! ⚡","Perfect! 🌷","That's it! 🍀"],
+    fail:["Oops, not quite! 🍂","So close! 🥀","Keep trying! 🌱","Next one! 🌷","Plants are sneaky! 🍃","Almost! 🌾","The garden fooled you! 🌵","No worries! 🌻","Note it down! 📖","You'll know next time! 🌿"],
+    timeout:"Time's up! ⏰",pts:"+{n} pts",
+    el_c:"Correct",el_w:"Wrong",el_s:"Streak",
+    nl:"Your name for the ranking:",svTx:"💾 Save",saved:"Saved! 🌸",
+    phrases:[
+      {min:0, max:39, txt:"You're a little seedling 🌱 Keep growing!"},
+      {min:40,max:59, txt:"Like a young sprout 🌿 Reaching for the light!"},
+      {min:60,max:74, txt:"A garden in bloom! 🌷 Such a talent for botany."},
+      {min:75,max:89, txt:"Strong and wise as an old tree! 🌳 Congratulations!"},
+      {min:90,max:100,txt:"Queen of the garden! 🌸👑 You know them all!"}
+    ]
+  }
+};
+
+/* ─── STATE ───────────────────────────────────────────────── */
+let lang='es',score=0,qIdx=0,lives=3,streak=0,best=0,cOk=0,cFail=0;
+let tInt=null,tLeft=12,MAX_T=12,answered=false,questions=[];
+const TOTAL=15;
+
+/* ─── LANG ────────────────────────────────────────────────── */
+function setLang(l){
+  lang=l;
+  document.querySelectorAll('.lb').forEach(b=>b.classList.remove('on'));
+  document.querySelector('.lb.'+l).classList.add('on');
+  document.getElementById('hSub').textContent=T[l].sub;
+  document.getElementById('startBtn').textContent=T[l].start;
+  document.getElementById('scTit').textContent=T[l].scTit;
+  renderScores();
+}
+
+/* ─── HELPERS ─────────────────────────────────────────────── */
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function showScr(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on')}
+
+/* ─── BUILD QUESTIONS ─────────────────────────────────────── */
+function buildQs(){
+  const pool=shuffle(DB).slice(0,TOTAL);
+  return pool.map(plant=>{
+    const dist=shuffle(DB.filter(p=>p!==plant)).slice(0,2);
+    return{plant,options:shuffle([plant,...dist]),img:imgUrl(pick(plant.ids))};
+  });
+}
+
+/* ─── GAME ────────────────────────────────────────────────── */
+function startGame(){
+  score=0;qIdx=0;lives=3;streak=0;best=0;cOk=0;cFail=0;answered=false;
+  questions=buildQs();
+  showScr('sGame');
+  loadQ();
+}
+
+function loadQ(){
+  if(qIdx>=TOTAL||lives<=0){endGame();return;}
+  answered=false;
+  const q=questions[qIdx];
+  const t=T[lang];
+  document.getElementById('sc').textContent=score;
+  document.getElementById('qct').textContent=(qIdx+1)+'/'+TOTAL;
+  document.getElementById('qn').textContent=t.qOf+' '+(qIdx+1)+' '+t.of+' '+TOTAL;
+  document.getElementById('qt').textContent=t.qt;
+  document.getElementById('pf').style.width=((qIdx/TOTAL)*100)+'%';
+  document.getElementById('lv').innerHTML='❤️'.repeat(lives)+'🖤'.repeat(3-lives);
+
+  const img=document.getElementById('pi');
+  img.classList.remove('vis');
+  document.getElementById('ld').style.display='block';
+  img.src=q.img;
+
+  const opts=document.getElementById('opts');
+  opts.innerHTML='';
+  ['A','B','C'].forEach((ltr,i)=>{
+    const opt=q.options[i];
+    const btn=document.createElement('button');
+    btn.className='op';
+    btn.innerHTML=`<span class="lt">${ltr}</span>${opt[lang]}`;
+    btn.onclick=()=>answer(opt===q.plant,btn,q.plant);
+    opts.appendChild(btn);
+  });
+  startTimer();
+}
+
+function imgOk(){
+  document.getElementById('pi').classList.add('vis');
+  document.getElementById('ld').style.display='none';
+}
+function imgFail(){
+  document.getElementById('ld').textContent='🌿';
+}
+
+/* ─── TIMER ───────────────────────────────────────────────── */
+function startTimer(){
+  clearInterval(tInt);tLeft=MAX_T;updT();
+  tInt=setInterval(()=>{tLeft-=0.1;if(tLeft<=0){tLeft=0;updT();timeOut();}else updT();},100);
+}
+function updT(){
+  const p=(tLeft/MAX_T)*100;
+  const el=document.getElementById('tf');
+  el.style.width=p+'%';
+  el.className='tf'+(p<30?' hot':'');
+}
+function timeOut(){
+  if(answered)return;answered=true;clearInterval(tInt);
+  const q=questions[qIdx];
+  document.querySelectorAll('.op').forEach(b=>{
+    b.disabled=true;
+    if(b.textContent.includes(q.plant[lang]))b.classList.add('rv');
+  });
+  showFb(false,0,'⏰',T[lang].timeout);
+  cFail++;streak=0;lives--;
+  setTimeout(()=>{hideFb();qIdx++;loadQ();},1700);
+}
+
+/* ─── ANSWER ──────────────────────────────────────────────── */
+function answer(ok,btn,correct){
+  if(answered)return;answered=true;clearInterval(tInt);
+  const pts=ok?Math.round(100+tLeft*15):0;
+  document.querySelectorAll('.op').forEach(b=>b.disabled=true);
+  const msg=pick(T[lang][ok?'ok':'fail']);
+  if(ok){
+    btn.classList.add('ok');
+    score+=pts;streak++;if(streak>best)best=streak;cOk++;
+    showFb(true,pts,'🌸',msg);
+  }else{
+    btn.classList.add('ng');
+    document.querySelectorAll('.op').forEach(b=>{if(b.textContent.includes(correct[lang]))b.classList.add('rv');});
+    cFail++;streak=0;lives--;
+    showFb(false,0,'🥀',msg);
+  }
+  setTimeout(()=>{hideFb();qIdx++;loadQ();},1700);
+}
+
+/* ─── FEEDBACK ────────────────────────────────────────────── */
+function showFb(ok,pts,emo,msg){
+  document.getElementById('fe').textContent=emo;
+  document.getElementById('fm').textContent=msg;
+  document.getElementById('fp').textContent=pts>0?T[lang].pts.replace('{n}',pts):'';
+  document.getElementById('fbb').style.background=ok?'#d4f5d4':'#ffe0e0';
+  document.getElementById('fbo').classList.add('on');
+}
+function hideFb(){document.getElementById('fbo').classList.remove('on');}
+
+/* ─── END ─────────────────────────────────────────────────── */
+function endGame(){
+  clearInterval(tInt);
+  const pct=Math.round((cOk/TOTAL)*100);
+  const t=T[lang];
+  document.getElementById('fs').textContent=score;
+  document.getElementById('stC').textContent=cOk;
+  document.getElementById('stW').textContent=cFail;
+  document.getElementById('stS').textContent=best;
+  document.getElementById('el_c').textContent=t.el_c;
+  document.getElementById('el_w').textContent=t.el_w;
+  document.getElementById('el_s').textContent=t.el_s;
+  document.getElementById('nl').textContent=t.nl;
+  document.getElementById('svb').textContent=t.svTx;
+  document.getElementById('svb').disabled=false;
+  const ph=t.phrases.find(p=>pct>=p.min&&pct<=p.max)||t.phrases.at(-1);
+  document.getElementById('eph').textContent=ph.txt;
+  document.getElementById('ee').textContent=['🌱','🌿','🌷','🌳','🌸'][pct<40?0:pct<60?1:pct<75?2:pct<90?3:4];
+  if(cOk>0)confetti();
+  showScr('sEnd');
+}
+
+/* ─── SCORES ──────────────────────────────────────────────── */
+function getScores(){try{return JSON.parse(localStorage.getItem('pq3'))||[];}catch{return[];}}
+function saveScore(){
+  const name=document.getElementById('ni').value.trim()||'Anon';
+  const all=getScores();
+  all.push({name,score,lang});
+  all.sort((a,b)=>b.score-a.score);
+  all.splice(5);
+  try{localStorage.setItem('pq3',JSON.stringify(all));}catch{}
+  document.getElementById('svb').textContent=T[lang].saved;
+  document.getElementById('svb').disabled=true;
+}
+function renderScores(){
+  const all=getScores();
+  const el=document.getElementById('scList');
+  if(!all.length){el.innerHTML=`<p class="nos">${T[lang].noSc}</p>`;return;}
+  const rk=['🥇','🥈','🥉','4️⃣','5️⃣'];
+  el.innerHTML=all.slice(0,5).map((s,i)=>`<div class="sr"><span>${rk[i]}</span><span class="sn">${s.name}</span><span class="sp">⭐ ${s.score}</span></div>`).join('');
+}
+function goHome(){showScr('sHome');renderScores();}
+
+/* ─── CONFETTI ────────────────────────────────────────────── */
+function confetti(){
+  const clrs=['#ff6eb4','#9b59b6','#27ae60','#f9ca24','#ff9f43','#3498db'];
+  for(let i=0;i<70;i++){
+    const c=document.createElement('div');c.className='cff';
+    const sz=5+Math.random()*9;
+    c.style.cssText=`left:${Math.random()*100}vw;width:${sz}px;height:${sz}px;background:${clrs[i%clrs.length]};animation-duration:${1.4+Math.random()*2}s;animation-delay:${Math.random()*.8}s;border-radius:${Math.random()>.5?'50%':'2px'}`;
+    document.body.appendChild(c);setTimeout(()=>c.remove(),3600);
+  }
+}
+
+renderScores();
+</script>
+</body>
+</html>
