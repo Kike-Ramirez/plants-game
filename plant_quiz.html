@@ -18,7 +18,7 @@
 body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
 .fx{position:fixed;pointer-events:none;font-size:1.8rem;opacity:.13;animation:fx 7s ease-in-out infinite}
 @keyframes fx{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
-.wrap{max-width:660px;margin:0 auto;padding:16px;position:relative;z-index:1}
+.wrap{max-width:660px;margin:0 auto;padding:clamp(10px,3vw,20px);position:relative;z-index:1}
 .scr{display:none;animation:fi .3s ease}
 .scr.on{display:block}
 @keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
@@ -56,8 +56,8 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--tx);min-he
 .tf.hot{background:linear-gradient(90deg,var(--or),var(--re))}
 
 .qc{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 4px 22px rgba(180,80,180,.12);margin-bottom:10px}
-.ib{border-radius:14px;overflow:hidden;height:220px;background:linear-gradient(135deg,#f0e8ff,#ffe8f4);display:flex;align-items:center;justify-content:center;margin-bottom:11px;position:relative}
-.ib img{width:100%;height:100%;object-fit:cover;border-radius:14px;position:absolute;top:0;left:0;opacity:0;transition:opacity .4s}
+.ib{border-radius:14px;overflow:hidden;height:clamp(170px,42vw,260px);background:linear-gradient(135deg,#f0e8ff,#ffe8f4);display:flex;align-items:center;justify-content:center;margin-bottom:11px;position:relative}
+.ib img{width:100%;height:100%;object-fit:contain;border-radius:14px;position:absolute;top:0;left:0;opacity:0;transition:opacity .4s}
 .ib img.vis{opacity:1}
 .ib .ld{font-size:2.5rem;animation:sp 1.6s linear infinite;z-index:1}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -103,6 +103,50 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--tx);min-he
 .hb:hover{background:var(--gr);color:#fff}
 .cff{position:fixed;pointer-events:none;z-index:200;border-radius:2px;animation:cf linear forwards}
 @keyframes cf{0%{transform:translateY(-10px) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:0}}
+
+/* ── Pause overlay ───────────────────────────────────────── */
+.pov{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(61,43,74,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:150;opacity:0;pointer-events:none;transition:opacity .22s}
+.pov.on{opacity:1;pointer-events:auto}
+.pob{background:var(--card);border-radius:24px;padding:28px 32px;box-shadow:0 10px 40px rgba(0,0,0,.22);text-align:center;min-width:240px;max-width:300px;width:90%}
+.po-e{font-size:3rem;display:block;margin-bottom:8px}
+.po-t{font-size:1.1rem;font-weight:900;color:var(--tx);margin-bottom:20px}
+.pzbtn{background:var(--pul);border:none;border-radius:13px;padding:5px 10px;font-size:.95rem;cursor:pointer;box-shadow:0 2px 7px rgba(0,0,0,.07);transition:.15s;font-family:'Nunito',sans-serif;font-weight:800;color:var(--pud)}
+.pzbtn:hover{background:var(--pu);color:#fff}
+
+/* ── Tablet (≥600px) ─────────────────────────────────────── */
+@media(min-width:600px){
+  .ib{height:clamp(240px,32vw,300px)}
+  .logo h1{font-size:2.8rem}
+  .logo-e{font-size:3.6rem}
+}
+
+/* ── Desktop (≥860px): two-column game ──────────────────── */
+@media(min-width:860px){
+  .wrap{max-width:920px}
+  #sGame{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    grid-template-areas:"hud hud" "pb pb" "tb tb" "card opts";
+    column-gap:20px;
+    align-items:start
+  }
+  #sGame>.hud{grid-area:hud}
+  #sGame>.pb{grid-area:pb}
+  #sGame>.tb{grid-area:tb}
+  #sGame>.qc{grid-area:card;margin-bottom:0;display:flex;flex-direction:column}
+  #sGame>.opts{grid-area:opts;display:flex;flex-direction:column;gap:10px;padding-top:4px}
+  .ib{flex:1;height:auto;min-height:300px;max-height:420px}
+  .op{font-size:.97rem;padding:14px 16px}
+}
+
+/* ── Landscape mobile ────────────────────────────────────── */
+@media(max-height:500px) and (orientation:landscape){
+  .ib{height:30vh}
+  .wrap{padding:8px 12px}
+  .logo{padding:6px 0 2px}
+  .logo-e{font-size:2rem}
+  .logo h1{font-size:1.5rem}
+}
 </style>
 </head>
 <body>
@@ -112,6 +156,15 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--tx);min-he
 <div class="fx" style="bottom:7%;right:1%;animation-delay:3.8s">🍃</div>
 <div class="fx" style="top:47%;left:0%;animation-delay:1.9s">🌺</div>
 <div class="fx" style="top:68%;right:1%;animation-delay:.7s">🌼</div>
+
+<div class="pov" id="pov">
+  <div class="pob">
+    <span class="po-e">⏸</span>
+    <div class="po-t" id="poTit">Juego en pausa</div>
+    <button class="bb" onclick="resumeGame()" id="resBtn">▶ Continuar</button>
+    <button class="hb" style="margin-top:8px" onclick="quitGame()" id="quitBtn">🏠 Abandonar</button>
+  </div>
+</div>
 
 <div class="fbo" id="fbo">
   <div class="fbb" id="fbb">
@@ -146,13 +199,14 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--tx);min-he
       <div class="hp hs">⭐ <span id="sc">0</span></div>
       <div class="hp" id="qct">1/15</div>
       <div class="hp hl" id="lv">❤️❤️❤️</div>
+      <button class="pzbtn" onclick="pauseGame()">⏸</button>
     </div>
     <div class="pb"><div class="pf" id="pf" style="width:0%"></div></div>
     <div class="tb"><div class="tf" id="tf" style="width:100%"></div></div>
     <div class="qc">
       <div class="ib" id="ib">
         <span class="ld" id="ld">🌱</span>
-        <img id="pi" alt="planta" onload="imgOk()" onerror="imgFail()">
+        <img id="pi" alt="planta" referrerpolicy="no-referrer" onload="imgOk()" onerror="imgFail()">
       </div>
       <p class="qn" id="qn">Pregunta 1 de 15</p>
       <p class="qt" id="qt">¿Cómo se llama esta planta?</p>
@@ -261,6 +315,7 @@ const T={
     timeout:"¡Se acabó el tiempo! ⏰",pts:"+{n} pts",
     el_c:"Correctas",el_w:"Falladas",el_s:"Racha",
     nl:"Tu nombre para el ranking:",svTx:"💾 Guardar",saved:"¡Guardado! 🌸",
+    pauseTit:"Juego en pausa",resume:"▶ Continuar",quit:"🏠 Abandonar",
     phrases:[
       {min:0, max:39, txt:"Eres una semillita que acaba de brotar 🌱 ¡Con práctica florecerás!"},
       {min:40,max:59, txt:"Como un brote joven 🌿 ¡Ya creces hacia la luz!"},
@@ -276,6 +331,7 @@ const T={
     timeout:"Time's up! ⏰",pts:"+{n} pts",
     el_c:"Correct",el_w:"Wrong",el_s:"Streak",
     nl:"Your name for the ranking:",svTx:"💾 Save",saved:"Saved! 🌸",
+    pauseTit:"Game paused",resume:"▶ Resume",quit:"🏠 Quit",
     phrases:[
       {min:0, max:39, txt:"You're a little seedling 🌱 Keep growing!"},
       {min:40,max:59, txt:"Like a young sprout 🌿 Reaching for the light!"},
@@ -288,7 +344,7 @@ const T={
 
 /* ─── STATE ───────────────────────────────────────────────── */
 let lang='es',score=0,qIdx=0,lives=3,streak=0,best=0,cOk=0,cFail=0;
-let tInt=null,tLeft=12,MAX_T=12,answered=false,questions=[];
+let tInt=null,tLeft=12,MAX_T=12,answered=false,paused=false,questions=[];
 const TOTAL=15;
 
 /* ─── LANG ────────────────────────────────────────────────── */
@@ -434,6 +490,31 @@ function endGame(){
   document.getElementById('ee').textContent=['🌱','🌿','🌷','🌳','🌸'][pct<40?0:pct<60?1:pct<75?2:pct<90?3:4];
   if(cOk>0)confetti();
   showScr('sEnd');
+}
+
+/* ─── PAUSE ───────────────────────────────────────────────── */
+function pauseGame(){
+  if(answered||paused)return;
+  paused=true;
+  clearInterval(tInt);
+  document.querySelectorAll('.op').forEach(b=>b.disabled=true);
+  const t=T[lang];
+  document.getElementById('poTit').textContent=t.pauseTit;
+  document.getElementById('resBtn').textContent=t.resume;
+  document.getElementById('quitBtn').textContent=t.quit;
+  document.getElementById('pov').classList.add('on');
+}
+function resumeGame(){
+  paused=false;
+  document.getElementById('pov').classList.remove('on');
+  document.querySelectorAll('.op').forEach(b=>b.disabled=false);
+  tInt=setInterval(()=>{tLeft-=0.1;if(tLeft<=0){tLeft=0;updT();timeOut();}else updT();},100);
+}
+function quitGame(){
+  paused=false;
+  clearInterval(tInt);
+  document.getElementById('pov').classList.remove('on');
+  goHome();
 }
 
 /* ─── SCORES ──────────────────────────────────────────────── */
