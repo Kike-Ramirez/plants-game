@@ -123,18 +123,18 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--tx);min-he
 /* ── Desktop (≥860px): two-column game ──────────────────── */
 @media(min-width:860px){
   .wrap{max-width:920px}
-  #sGame{
+  #sGame.on{
     display:grid;
     grid-template-columns:1fr 1fr;
     grid-template-areas:"hud hud" "pb pb" "tb tb" "card opts";
     column-gap:20px;
     align-items:start
   }
-  #sGame>.hud{grid-area:hud}
-  #sGame>.pb{grid-area:pb}
-  #sGame>.tb{grid-area:tb}
-  #sGame>.qc{grid-area:card;margin-bottom:0;display:flex;flex-direction:column}
-  #sGame>.opts{grid-area:opts;display:flex;flex-direction:column;gap:10px;padding-top:4px}
+  #sGame.on>.hud{grid-area:hud}
+  #sGame.on>.pb{grid-area:pb}
+  #sGame.on>.tb{grid-area:tb}
+  #sGame.on>.qc{grid-area:card;margin-bottom:0;display:flex;flex-direction:column}
+  #sGame.on>.opts{grid-area:opts;display:flex;flex-direction:column;gap:10px;padding-top:4px}
   .ib{flex:1;height:auto;min-height:300px;max-height:420px}
   .op{font-size:.97rem;padding:14px 16px}
 }
@@ -250,7 +250,7 @@ const DB=[
   {es:"Aloe Vera",     en:"Aloe Vera",        wiki:"Aloe vera"},
   {es:"Bambú",         en:"Bamboo"},
   {es:"Cerezo",        en:"Cherry Blossom",   wiki:"Cherry blossom"},
-  {es:"Palma",         en:"Palm Tree",        wiki:"Palm tree"},
+  {es:"Palma",         en:"Palm Tree",        wiki:"Arecaceae"},
   {es:"Tomate",        en:"Tomato plant"},
   {es:"Fresa",         en:"Strawberry"},
   {es:"Hiedra",        en:"Ivy"},
@@ -302,17 +302,25 @@ const DB=[
 /* Strips trailing " plant / Tree / flower" so English name maps to Wikipedia */
 function wikiName(p){return p.wiki||p.en.replace(/ (?:plant|[Tt]ree|flower)$/,'');}
 
-async function fetchPlantImage(p){
+async function fetchWikiThumb(title,lang){
   try{
     const r=await fetch(
-      `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(wikiName(p))}&prop=pageimages&pithumbsize=500&format=json&origin=*`
+      `https://${lang}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&pithumbsize=1200&format=json&origin=*`
     );
     if(!r.ok)return null;
     const d=await r.json();
     const pages=d.query?.pages;
     if(!pages)return null;
-    return Object.values(pages)[0]?.thumbnail?.source||null;
+    const page=Object.values(pages)[0];
+    if('missing' in page)return null;
+    return page?.thumbnail?.source||null;
   }catch(e){return null;}
+}
+
+async function fetchPlantImage(p){
+  return (await fetchWikiThumb(wikiName(p),'en'))
+      || (await fetchWikiThumb(p.es,'es'))
+      || null;
 }
 
 /* ─── TRANSLATIONS ─────────────────────────────────────────── */
