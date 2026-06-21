@@ -304,13 +304,15 @@ function wikiName(p){return p.wiki||p.en.replace(/ (?:plant|[Tt]ree|flower)$/,''
 
 async function fetchPlantImage(p){
   try{
-    const r=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiName(p))}`);
+    const r=await fetch(
+      `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(wikiName(p))}&prop=pageimages&pithumbsize=500&format=json&origin=*`
+    );
     if(!r.ok)return null;
     const d=await r.json();
-    const src=d.thumbnail?.source;
-    /* Request a larger thumbnail (600px wide) from Wikimedia CDN */
-    return src?src.replace(/\/\d+px-/,'/600px-'):null;
-  }catch{return null;}
+    const pages=d.query?.pages;
+    if(!pages)return null;
+    return Object.values(pages)[0]?.thumbnail?.source||null;
+  }catch(e){return null;}
 }
 
 /* ─── TRANSLATIONS ─────────────────────────────────────────── */
