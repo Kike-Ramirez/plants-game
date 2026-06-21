@@ -238,72 +238,79 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--tx);min-he
 </div>
 
 <script>
-/* ─── PLANT DATABASE ───────────────────────────────────────────
-   Each plant has multiple Unsplash photo IDs (permanent CDN URLs).
-   Format: https://images.unsplash.com/photo-{ID}?w=500&q=80
-─────────────────────────────────────────────────────────────── */
-const DB = [
-  {es:"Rosa",         en:"Rose",           ids:["1487530811374-2787452bba0f","1490750967868-88df5691b2ba","1548460573-19c10bfdb98a"]},
-  {es:"Girasol",      en:"Sunflower",      ids:["1508193638397-1c4234db14d8","1597848212624-a19eb35e2651","1490750967868-88df5691b2ba"]},
-  {es:"Lavanda",      en:"Lavender",       ids:["1499002238440-d264edd596ec","1470058869958-2a77ade41c02","1561046625-b7ae40a6a2cd"]},
-  {es:"Tulipán",      en:"Tulip",          ids:["1490750967868-88df5691b2ba","1481349518771-20055b2a7b24","1520342868574-9c5f2e3e1fb2"]},
-  {es:"Margarita",    en:"Daisy",          ids:["1455261883078-dbfca0cef428","1506619892966-a8ac3f467e1e","1490750967868-88df5691b2ba"]},
-  {es:"Orquídea",     en:"Orchid",         ids:["1508739773434-c26b3d09e071","1526047932273-341f2a7631f9","1560717789-8b5ee00dea13"]},
-  {es:"Cactus",       en:"Cactus",         ids:["1485955900006-10f4d324d411","1459411621453-7b03977f4bfc","1541845145-b2ee0e5a8d4a"]},
-  {es:"Aloe Vera",    en:"Aloe Vera",       ids:["1596547960723-b4e053f0fa4f","1509587584298-0f3620e3c776","1542835435-f9521bb98ba5"]},
-  {es:"Bambú",        en:"Bamboo",         ids:["1540880936183-ba7a93d01aea","1573435567032-ff5e3b751d5e","1509736755628-0d41ee4e7c7e"]},
-  {es:"Cerezo",       en:"Cherry Blossom", ids:["1522383225642-1d7ef800ce41","1493514789931-586cb221d7a7","1530092376999-2431865aa8df"]},
-  {es:"Palma",        en:"Palm Tree",      ids:["1505118380757-91f5f5632de0","1502909773323-c74c3c424bb0","1544551763-46a013bb70d5"]},
-  {es:"Tomate",       en:"Tomato plant",   ids:["1558818374-0bfca50c2e56","1471194402547-8ffaae4dd3e7","1502741338009-cac2772e18bc"]},
-  {es:"Fresa",        en:"Strawberry",     ids:["1464965911861-746a04b4bca6","1543944021-b82ec30a2da0","1501746877-14782df58970"]},
-  {es:"Hiedra",       en:"Ivy",            ids:["1550159017-74bff85fc9ab","1477420329409-bfc0fd986d41","1441974231531-c6227db76b6e"]},
-  {es:"Helecho",      en:"Fern",           ids:["1536882240358-2ee7f6a24a73","1506368183338-8bba3f01dd6f","1441974231531-c6227db76b6e"]},
-  {es:"Lirio",        en:"Lily",           ids:["1526047932273-341f2a7631f9","1471194402547-8ffaae4dd3e7","1490750967868-88df5691b2ba"]},
-  {es:"Geranio",      en:"Geranium",       ids:["1510423016866-d31a2d0ed6ca","1525893298901-a0b98b9f0e28","1490750967868-88df5691b2ba"]},
-  {es:"Lechuga",      en:"Lettuce",        ids:["1518977676908-fc4da3e90ac9","1540420773420-3a05bb6166b9","1556909172-54557c7e4fb7"]},
-  {es:"Pino",         en:"Pine Tree",      ids:["1501854140801-50d01698950b","1448375240587-06bab244ae12","1455218873509-8097305ee378"]},
-  {es:"Manzano",      en:"Apple Tree",     ids:["1560806175-020b8f309d55","1471194402547-8ffaae4dd3e7","1497534537430-25aace5b5cda"]},
-  {es:"Peonía",       en:"Peony",          ids:["1532694919-e2f2a07f39e3","1520742122823-386d1ff93397","1490750967868-88df5691b2ba"]},
-  {es:"Sauce llorón", en:"Weeping Willow", ids:["1504276048855-f3d60e69632f","1501854140801-50d01698950b","1441974231531-c6227db76b6e"]},
-  {es:"Hibisco",      en:"Hibiscus",       ids:["1565329921943-79e65ab21c42","1597940429597-e591ba4a1d22","1490750967868-88df5691b2ba"]},
-  {es:"Roble",        en:"Oak Tree",       ids:["1448375240587-06bab244ae12","1501854140801-50d01698950b","1441974231531-c6227db76b6e"]},
-  {es:"Amapola",      en:"Poppy",          ids:["1520342868574-9c5f2e3e1fb2","1490750967868-88df5691b2ba","1506619892966-a8ac3f467e1e"]},
-  {es:"Jazmín",       en:"Jasmine",        ids:["1525893298901-a0b98b9f0e28","1558818374-0bfca50c2e56","1490750967868-88df5691b2ba"]},
-  {es:"Magnolia",     en:"Magnolia",       ids:["1522383225642-1d7ef800ce41","1481349518771-20055b2a7b24","1493514789931-586cb221d7a7"]},
-  {es:"Begonia",      en:"Begonia",        ids:["1510423016866-d31a2d0ed6ca","1525893298901-a0b98b9f0e28","1548460573-19c10bfdb98a"]},
-  {es:"Violeta",      en:"Violet",         ids:["1481349518771-20055b2a7b24","1506619892966-a8ac3f467e1e","1490750967868-88df5691b2ba"]},
-  {es:"Crisantemo",   en:"Chrysanthemum",  ids:["1548460573-19c10bfdb98a","1455261883078-dbfca0cef428","1490750967868-88df5691b2ba"]},
-  {es:"Dalía",        en:"Dahlia",         ids:["1532694919-e2f2a07f39e3","1520742122823-386d1ff93397","1548460573-19c10bfdb98a"]},
-  {es:"Azalea",       en:"Azalea",         ids:["1522383225642-1d7ef800ce41","1561046625-b7ae40a6a2cd","1490750967868-88df5691b2ba"]},
-  {es:"Pensamiento",  en:"Pansy",          ids:["1506619892966-a8ac3f467e1e","1481349518771-20055b2a7b24","1455261883078-dbfca0cef428"]},
-  {es:"Narciso",      en:"Daffodil",       ids:["1481349518771-20055b2a7b24","1506619892966-a8ac3f467e1e","1520342868574-9c5f2e3e1fb2"]},
-  {es:"Pimiento",     en:"Pepper plant",   ids:["1560806175-020b8f309d55","1497534537430-25aace5b5cda","1502741338009-cac2772e18bc"]},
-  {es:"Pepino",       en:"Cucumber plant", ids:["1518977676908-fc4da3e90ac9","1540420773420-3a05bb6166b9","1497534537430-25aace5b5cda"]},
-  {es:"Zanahoria",    en:"Carrot plant",   ids:["1546961341-ea5df3294a87","1497534537430-25aace5b5cda","1476921052249-5e21e5e44e01"]},
-  {es:"Albahaca",     en:"Basil",          ids:["1556909172-54557c7e4fb7","1518977676908-fc4da3e90ac9","1476921052249-5e21e5e44e01"]},
-  {es:"Menta",        en:"Mint",           ids:["1476921052249-5e21e5e44e01","1556909172-54557c7e4fb7","1540420773420-3a05bb6166b9"]},
-  {es:"Romero",       en:"Rosemary",       ids:["1477420329409-bfc0fd986d41","1476921052249-5e21e5e44e01","1556909172-54557c7e4fb7"]},
-  {es:"Eucalipto",    en:"Eucalyptus",     ids:["1541845145-b2ee0e5a8d4a","1536882240358-2ee7f6a24a73","1550159017-74bff85fc9ab"]},
-  {es:"Arce",         en:"Maple Tree",     ids:["1507003211169-0a1dd7228f2d","1501854140801-50d01698950b","1448375240587-06bab244ae12"]},
-  {es:"Secuoya",      en:"Sequoia",        ids:["1448375240587-06bab244ae12","1501854140801-50d01698950b","1455218873509-8097305ee378"]},
-  {es:"Loto",         en:"Lotus flower",   ids:["1559827291-72ebf99f2fa5","1533038361-f905ee4a60c2","1508739773434-c26b3d09e071"]},
-  {es:"Nenúfar",      en:"Water lily",     ids:["1533038361-f905ee4a60c2","1559827291-72ebf99f2fa5","1508739773434-c26b3d09e071"]},
-  {es:"Cala",         en:"Calla Lily",     ids:["1526047932273-341f2a7631f9","1508739773434-c26b3d09e071","1560717789-8b5ee00dea13"]},
-  {es:"Iris",         en:"Iris flower",    ids:["1481349518771-20055b2a7b24","1520342868574-9c5f2e3e1fb2","1490750967868-88df5691b2ba"]},
-  {es:"Agapanto",     en:"Agapanthus",     ids:["1561046625-b7ae40a6a2cd","1470058869958-2a77ade41c02","1499002238440-d264edd596ec"]},
-  {es:"Hortensia",    en:"Hydrangea",      ids:["1444418776423-467df79a43a4","1565196926043-0082f58e72e6","1598511726843-a4c6b3ff81a1"]},
-  {es:"Nochebuena",   en:"Poinsettia",     ids:["1548460573-19c10bfdb98a","1455261883078-dbfca0cef428","1506619892966-a8ac3f467e1e"]},
-  {es:"Gardenia",     en:"Gardenia",       ids:["1525893298901-a0b98b9f0e28","1558818374-0bfca50c2e56","1490750967868-88df5691b2ba"]},
-  {es:"Fresia",       en:"Freesia",        ids:["1490750967868-88df5691b2ba","1520342868574-9c5f2e3e1fb2","1548460573-19c10bfdb98a"]},
-  {es:"Anemona",      en:"Anemone",        ids:["1532694919-e2f2a07f39e3","1520742122823-386d1ff93397","1490750967868-88df5691b2ba"]},
-  {es:"Diente de León",en:"Dandelion",     ids:["1501854140801-50d01698950b","1504276048855-f3d60e69632f","1441974231531-c6227db76b6e"]},
-  {es:"Espárrago",    en:"Asparagus",      ids:["1476921052249-5e21e5e44e01","1556909172-54557c7e4fb7","1518977676908-fc4da3e90ac9"]},
-  {es:"Lavanda blanca",en:"White Heather", ids:["1470058869958-2a77ade41c02","1499002238440-d264edd596ec","1561046625-b7ae40a6a2cd"]},
-  {es:"Enredadera",   en:"Wisteria",       ids:["1493514789931-586cb221d7a7","1522383225642-1d7ef800ce41","1530092376999-2431865aa8df"]},
+/* ─── PLANT DATABASE ─────────────────────────────────────────── */
+const DB=[
+  {es:"Rosa",          en:"Rose"},
+  {es:"Girasol",       en:"Sunflower"},
+  {es:"Lavanda",       en:"Lavender"},
+  {es:"Tulipán",       en:"Tulip"},
+  {es:"Margarita",     en:"Daisy"},
+  {es:"Orquídea",      en:"Orchid"},
+  {es:"Cactus",        en:"Cactus"},
+  {es:"Aloe Vera",     en:"Aloe Vera",        wiki:"Aloe vera"},
+  {es:"Bambú",         en:"Bamboo"},
+  {es:"Cerezo",        en:"Cherry Blossom",   wiki:"Cherry blossom"},
+  {es:"Palma",         en:"Palm Tree",        wiki:"Palm tree"},
+  {es:"Tomate",        en:"Tomato plant"},
+  {es:"Fresa",         en:"Strawberry"},
+  {es:"Hiedra",        en:"Ivy"},
+  {es:"Helecho",       en:"Fern"},
+  {es:"Lirio",         en:"Lily"},
+  {es:"Geranio",       en:"Geranium"},
+  {es:"Lechuga",       en:"Lettuce"},
+  {es:"Pino",          en:"Pine Tree"},
+  {es:"Manzano",       en:"Apple Tree"},
+  {es:"Peonía",        en:"Peony"},
+  {es:"Sauce llorón",  en:"Weeping Willow",   wiki:"Weeping willow"},
+  {es:"Hibisco",       en:"Hibiscus"},
+  {es:"Roble",         en:"Oak Tree"},
+  {es:"Amapola",       en:"Poppy"},
+  {es:"Jazmín",        en:"Jasmine"},
+  {es:"Magnolia",      en:"Magnolia"},
+  {es:"Begonia",       en:"Begonia"},
+  {es:"Violeta",       en:"Violet",           wiki:"Viola (plant)"},
+  {es:"Crisantemo",    en:"Chrysanthemum"},
+  {es:"Dalía",         en:"Dahlia"},
+  {es:"Azalea",        en:"Azalea"},
+  {es:"Pensamiento",   en:"Pansy"},
+  {es:"Narciso",       en:"Daffodil"},
+  {es:"Pimiento",      en:"Pepper plant",     wiki:"Capsicum"},
+  {es:"Pepino",        en:"Cucumber plant"},
+  {es:"Zanahoria",     en:"Carrot plant"},
+  {es:"Albahaca",      en:"Basil"},
+  {es:"Menta",         en:"Mint",             wiki:"Mentha"},
+  {es:"Romero",        en:"Rosemary"},
+  {es:"Eucalipto",     en:"Eucalyptus"},
+  {es:"Arce",          en:"Maple Tree"},
+  {es:"Secuoya",       en:"Sequoia"},
+  {es:"Loto",          en:"Lotus flower",     wiki:"Nelumbo nucifera"},
+  {es:"Nenúfar",       en:"Water lily",       wiki:"Nymphaea"},
+  {es:"Cala",          en:"Calla Lily",       wiki:"Zantedeschia"},
+  {es:"Iris",          en:"Iris flower",      wiki:"Iris (plant)"},
+  {es:"Agapanto",      en:"Agapanthus"},
+  {es:"Hortensia",     en:"Hydrangea"},
+  {es:"Nochebuena",    en:"Poinsettia"},
+  {es:"Gardenia",      en:"Gardenia"},
+  {es:"Fresia",        en:"Freesia"},
+  {es:"Anemona",       en:"Anemone",          wiki:"Anemone (plant)"},
+  {es:"Diente de León",en:"Dandelion"},
+  {es:"Espárrago",     en:"Asparagus"},
+  {es:"Lavanda blanca",en:"White Heather",    wiki:"Calluna"},
+  {es:"Enredadera",    en:"Wisteria"},
 ];
 
-function imgUrl(id){
-  return `https://images.unsplash.com/photo-${id}?w=500&q=80&fit=crop`;
+/* Strips trailing " plant / Tree / flower" so English name maps to Wikipedia */
+function wikiName(p){return p.wiki||p.en.replace(/ (?:plant|[Tt]ree|flower)$/,'');}
+
+async function fetchPlantImage(p){
+  try{
+    const r=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiName(p))}`);
+    if(!r.ok)return null;
+    const d=await r.json();
+    const src=d.thumbnail?.source;
+    /* Request a larger thumbnail (600px wide) from Wikimedia CDN */
+    return src?src.replace(/\/\d+px-/,'/600px-'):null;
+  }catch{return null;}
 }
 
 /* ─── TRANSLATIONS ─────────────────────────────────────────── */
@@ -363,19 +370,20 @@ function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.fl
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function showScr(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on')}
 
-/* ─── BUILD QUESTIONS ─────────────────────────────────────── */
-function buildQs(){
-  const pool=shuffle(DB).slice(0,TOTAL);
-  return pool.map(plant=>{
-    const dist=shuffle(DB.filter(p=>p!==plant)).slice(0,2);
-    return{plant,options:shuffle([plant,...dist]),img:imgUrl(pick(plant.ids))};
-  });
-}
-
 /* ─── GAME ────────────────────────────────────────────────── */
-function startGame(){
-  score=0;qIdx=0;lives=3;streak=0;best=0;cOk=0;cFail=0;answered=false;
-  questions=buildQs();
+async function startGame(){
+  const btn=document.getElementById('startBtn');
+  btn.disabled=true;
+  btn.textContent=lang==='es'?'🌱 Cargando...':'🌱 Loading...';
+  score=0;qIdx=0;lives=3;streak=0;best=0;cOk=0;cFail=0;answered=false;paused=false;
+  const pool=shuffle(DB).slice(0,TOTAL);
+  const imgs=await Promise.all(pool.map(fetchPlantImage));
+  questions=pool.map((plant,i)=>{
+    const dist=shuffle(DB.filter(p=>p!==plant)).slice(0,2);
+    return{plant,options:shuffle([plant,...dist]),img:imgs[i]};
+  });
+  btn.disabled=false;
+  btn.textContent=T[lang].start;
   showScr('sGame');
   loadQ();
 }
@@ -395,7 +403,8 @@ function loadQ(){
   const img=document.getElementById('pi');
   img.classList.remove('vis');
   document.getElementById('ld').style.display='block';
-  img.src=q.img;
+  document.getElementById('ld').textContent='🌱';
+  if(q.img){img.src=q.img;}else{imgFail();}
 
   const opts=document.getElementById('opts');
   opts.innerHTML='';
