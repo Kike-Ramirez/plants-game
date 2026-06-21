@@ -19,8 +19,8 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--tx);min-he
 .fx{position:fixed;pointer-events:none;font-size:1.8rem;opacity:.13;animation:fx 7s ease-in-out infinite}
 @keyframes fx{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
 .wrap{max-width:660px;margin:0 auto;padding:clamp(10px,3vw,20px);position:relative;z-index:1}
-.scr{display:none;animation:fi .3s ease}
-.scr.on{display:block}
+.scr{display:none}
+.scr.on{display:block;animation:fi .3s ease}
 @keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 
 .logo{text-align:center;padding:16px 0 6px}
@@ -194,7 +194,7 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--tx);min-he
   </div>
 
   <!-- GAME -->
-  <div class="scr" id="sGame">
+  <div class="scr" id="sGame" style="display:none">
     <div class="hud">
       <div class="hp hs">⭐ <span id="sc">0</span></div>
       <div class="hp" id="qct">1/15</div>
@@ -215,7 +215,7 @@ body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--tx);min-he
   </div>
 
   <!-- END -->
-  <div class="scr" id="sEnd">
+  <div class="scr" id="sEnd" style="display:none">
     <div class="ec">
       <span class="ee" id="ee">🌸</span>
       <div class="es2">⭐ <span id="fs">0</span></div>
@@ -378,7 +378,12 @@ function setLang(l){
 /* ─── HELPERS ─────────────────────────────────────────────── */
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
-function showScr(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on')}
+function showScr(id){
+  document.querySelectorAll('.scr').forEach(s=>{s.classList.remove('on');s.style.display='none';});
+  const el=document.getElementById(id);
+  el.classList.add('on');
+  el.style.removeProperty('display');
+}
 
 /* ─── GAME ────────────────────────────────────────────────── */
 async function startGame(){
